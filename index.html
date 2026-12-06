@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Tarot By Tulip — 🔮✨ Tarot Reading Service & Package</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel & Cormorant Garamond for Celestial English Headers + Noto Sans Myanmar & Padauk for Clean Burmese Script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: {
+              950: '#0b0714',
+              900: '#110c1d',
+              800: '#1c1430',
+              700: '#2d1f47',
+              600: '#3f2c63',
+            },
+            gold: {
+              100: '#fdf6dc',
+              200: '#f7e29c',
+              300: '#edd074',
+              400: '#e5c158',
+              500: '#c9a036',
+              600: '#9e781e',
+            },
+            tulip: {
+              200: '#fbcfe8',
+              300: '#f9a8d4',
+              400: '#f497b6',
+              500: '#e06d95',
+              600: '#b84770',
+            }
+          },
+          fontFamily: {
+            serifDisplay: ['"Cinzel"', '"Cormorant Garamond"', 'serif'],
+            myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       BASE & TYPOGRAPHY SETTINGS (Optimized for Burmese Diacritics & Mobile)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #110c1d;
+      color: #f8f4ff;
+      font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+      line-height: 1.85;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Prevent Burmese top/bottom vowel/diacritic clipping */
+    p, li, span, h1, h2, h3, h4, button, input, textarea {
+      line-height: 1.85;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #110c1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #e5c158, #9e781e);
+      border-radius: 9999px;
+    }
+
+    /* ==========================================================================
+       COSMIC STARFIELD & FLOATING GOLD DUST CANVAS
+       ========================================================================== */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(247, 226, 156, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 15% 65%, rgba(244, 151, 182, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(114, 78, 179, 0.16) 0%, transparent 50%);
+    }
+
+    /* ==========================================================================
+       LUXURY ENVELOPE SCENE (3D FLAP + TULIP WAX SEAL + SLIDING PARCHMENT)
+       ========================================================================== */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(ellipse at center, rgba(28, 20, 48, 0.92) 0%, rgba(11, 7, 20, 0.98) 100%);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+
+    #envelope-overlay.hidden-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-stage {
+      perspective: 1400px;
+      width: 100%;
+      max-width: 370px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.48 / 1;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .envelope-wrapper.opening {
+      animation: none;
+      transform: translateY(25px) scale(1.03);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Envelope Back Body */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #26193d 0%, #170f26 100%);
+      border-radius: 18px;
+      border: 1.5px solid rgba(229, 193, 88, 0.55);
+      box-shadow:
+        0 25px 60px -12px rgba(0, 0, 0, 0.85),
+        0 0 35px rgba(229, 193, 88, 0.18),
+        inset 0 0 25px rgba(244, 151, 182, 0.12);
+      overflow: hidden;
+    }
+
+    /* Ornate Gold Corner Filigree inside Envelope */
+    .envelope-back::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(247, 226, 156, 0.25);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    /* Inner Letter Card Peeking & Sliding Out */
+    .envelope-letter {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 84%;
+      background: linear-gradient(180deg, #fdf8ec 0%, #f5e6c8 100%);
+      color: #231738;
+      border-radius: 14px;
+      border: 2px solid #d4af37;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 2;
+      transition: transform 0.95s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.6s ease;
+    }
+
+    .envelope-wrapper.opening .envelope-letter {
+      transform: translateY(-68%) scale(1.06);
+      z-index: 4;
+      box-shadow: 0 20px 50px rgba(247, 226, 156, 0.45);
+    }
+
+    /* Envelope Front Pocket (Left, Right, Bottom Triangles via SVG) */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    /* Envelope Top Flap (3D Rotating) */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      z-index: 5;
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    .envelope-wrapper.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Glowing Tulip Wax Seal Button */
+    .tulip-seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, #f9a8d4 0%, #d45d87 48%, #8f2d52 100%);
+      border: 3px solid #f7e29c;
+      box-shadow:
+        0 0 0 5px rgba(229, 193, 88, 0.22),
+        0 10px 25px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(244, 151, 182, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: sealPulse 2.6s ease-in-out infinite;
+    }
+
+    .tulip-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow:
+        0 0 0 8px rgba(247, 226, 156, 0.32),
+        0 12px 30px rgba(0, 0, 0, 0.75),
+        0 0 40px rgba(247, 226, 156, 0.85);
+    }
+
+    .envelope-wrapper.opening .tulip-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.65) rotate(18deg);
+      pointer-events: none;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 4px rgba(229, 193, 88, 0.2),
+          0 10px 25px rgba(0, 0, 0, 0.65),
+          0 0 22px rgba(244, 151, 182, 0.55);
+      }
+      50% {
+        box-shadow:
+          0 0 0 9px rgba(247, 226, 156, 0.32),
+          0 12px 28px rgba(0, 0, 0, 0.7),
+          0 0 38px rgba(247, 226, 156, 0.8);
+      }
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT REVEAL & GLASSMORPHISM CARDS
+       ========================================================================== */
+    #main-app {
+      position: relative;
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #main-app.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Ornate Arch Frame for Profile Image (Matches Tarot Card Arch in Artwork) */
+    .celestial-arch-frame {
+      position: relative;
+      padding: 6px;
+      border-radius: 130px 130px 28px 28px;
+      background: linear-gradient(145deg, #f7e29c 0%, #c9a036 45%, #f497b6 75%, #e5c158 100%);
+      box-shadow:
+        0 0 45px rgba(247, 226, 156, 0.35),
+        0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .celestial-arch-inner {
+      position: relative;
+      border-radius: 124px 124px 23px 23px;
+      overflow: hidden;
+      background: #110c1d;
+      border: 1.5px solid rgba(17, 12, 29, 0.85);
+    }
+
+    /* Lantern Warm Bottom Glow over Profile Photo */
+    .lantern-overlay-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 55% 82%, rgba(247, 226, 156, 0.26) 0%, transparent 52%);
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Mystical Cards */
+    .mystic-card {
+      background: linear-gradient(160deg, rgba(45, 31, 71, 0.58) 0%, rgba(22, 15, 38, 0.78) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(229, 193, 88, 0.32);
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .mystic-card:hover {
+      border-color: rgba(247, 226, 156, 0.62);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), 0 0 20px rgba(229, 193, 88, 0.14);
+    }
+
+    /* VIP / Premium Gold Highlight Card */
+    .vip-card {
+      background: linear-gradient(160deg, rgba(63, 44, 99, 0.75) 0%, rgba(28, 20, 48, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(247, 226, 156, 0.75);
+      border-radius: 24px;
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.6),
+        0 0 32px rgba(229, 193, 88, 0.22),
+        inset 0 0 24px rgba(244, 151, 182, 0.12);
+    }
+
+    /* Gold Shimmer Text */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fdf6dc 0%, #f7e29c 35%, #e5c158 70%, #f497b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Ornamental Divider */
+    .ornate-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 1.75rem 0;
+    }
+    .ornate-divider::before,
+    .ornate-divider::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, rgba(229, 193, 88, 0.6), transparent);
+    }
+
+    /* Interactive Topic Pill */
+    .topic-pill {
+      background: rgba(28, 20, 48, 0.72);
+      border: 1px solid rgba(244, 151, 182, 0.32);
+      border-radius: 16px;
+      transition: all 0.25s ease;
+    }
+    .topic-pill:hover {
+      background: linear-gradient(135deg, rgba(244, 151, 182, 0.18), rgba(229, 193, 88, 0.15));
+      border-color: rgba(247, 226, 156, 0.65);
+    }
+
+    /* Personal Package Card & Filter Tabs */
+    .personal-pkg-card {
+      background: linear-gradient(165deg, rgba(38, 26, 62, 0.78) 0%, rgba(19, 13, 34, 0.9) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(229, 193, 88, 0.32);
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cat-tab {
+      white-space: nowrap;
+      border-radius: 9999px;
+      border: 1px solid rgba(229, 193, 88, 0.3);
+      background: rgba(28, 20, 48, 0.75);
+      color: #e9d5ff;
+      transition: all 0.2s ease;
+    }
+    .cat-tab.active-tab {
+      background: linear-gradient(135deg, #f7e29c 0%, #f497b6 100%);
+      color: #110c1d;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(247, 226, 156, 0.3);
+    }
+
+    /* Staggered Fade-Up Utility */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #main-app.revealed .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #main-app.revealed .delay-1 { transition-delay: 0.12s; }
+    #main-app.revealed .delay-2 { transition-delay: 0.24s; }
+    #main-app.revealed .delay-3 { transition-delay: 0.36s; }
+    #main-app.revealed .delay-4 { transition-delay: 0.48s; }
+    #main-app.revealed .delay-5 { transition-delay: 0.60s; }
+  </style>
+</head>
+<body class="antialiased selection:bg-tulip-400 selection:text-cosmic-950">
+
+  <!-- ========================================================================
+       1. ANIMATED COSMIC STARFIELD & GOLDEN LANTERN DUST BACKGROUND
+       ======================================================================== -->
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <!-- ========================================================================
+       2. INITIAL INTERACTIVE TULIP WAX-SEALED ENVELOPE OVERLAY
+       ======================================================================== -->
+  <div id="envelope-overlay" role="dialog" aria-label="Tarot By Tulip Invitation Envelope">
+    <!-- Top Floating Brand Crest -->
+    <div class="text-center mb-7 px-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cosmic-800/80 border border-gold-400/35 text-gold-200 text-xs tracking-widest uppercase mb-2 shadow-lg">
+        <span>✨</span>
+        <span class="font-serifDisplay">Celestial Reading Invitation</span>
+        <span>✨</span>
+      </div>
+      <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold gold-gradient-text tracking-wide">
+        Tarot By Tulip
+      </h2>
+      <p class="text-xs sm:text-sm text-tulip-200/90 mt-1">
+        🌷 ပန်းလေးကို နှိပ်ပြီး စာအိတ်လေးကို ဖွင့်ကြည့်ပေးပါရှင့်
+      </p>
+    </div>
+
+    <!-- 3D Interactive Envelope Stage -->
+    <div class="envelope-stage">
+      <div id="envelope-box" class="envelope-wrapper" role="button" tabindex="0" aria-label="Open Tarot By Tulip Envelope" onclick="openTulipEnvelope()">
+        <!-- Envelope Back Base -->
+        <div class="envelope-back"></div>
+
+        <!-- Inner Sliding Invitation Letter -->
+        <div class="envelope-letter">
+          <span class="text-lg mb-0.5">🔮✨</span>
+          <p class="font-serifDisplay text-xs font-bold tracking-widest uppercase text-cosmic-800">
+            Tarot By Tulip
+          </p>
+          <p class="text-xs sm:text-sm font-semibold text-cosmic-900 mt-1">
+            မင်္ဂလာပါရှင့် 💗
+          </p>
+          <p class="text-[11px] text-cosmic-700 mt-0.5">
+            Reading Service &amp; Packages များကို ဖွင့်ဖတ်နေပါပြီ...
+          </p>
+        </div>
+
+        <!-- Front Pocket Flaps (SVG Left, Right, Bottom) -->
+        <svg class="envelope-pocket" viewBox="0 0 360 245" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="pocketLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2c1d47" />
+              <stop offset="100%" stop-color="#19102b" />
+            </linearGradient>
+            <linearGradient id="pocketBottom" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#352454" />
+              <stop offset="100%" stop-color="#1b112e" />
+            </linearGradient>
+          </defs>
+          <!-- Left Fold -->
+          <polygon points="0,0 185,130 0,245" fill="url(#pocketLeft)" stroke="rgba(229,193,88,0.28)" stroke-width="1" />
+          <!-- Right Fold -->
+          <polygon points="360,0 175,130 360,245" fill="url(#pocketLeft)" stroke="rgba(229,193,88,0.28)" stroke-width="1" />
+          <!-- Bottom Fold -->
+          <polygon points="0,245 180,118 360,245" fill="url(#pocketBottom)" stroke="rgba(247,226,156,0.45)" stroke-width="1.2" />
+        </svg>
+
+        <!-- Top Rotating Triangular Flap -->
+        <svg class="envelope-flap" viewBox="0 0 360 145" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="topFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#3c285e" />
+              <stop offset="100%" stop-color="#221538" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L360,0 L194,132 Q180,143 166,132 Z" fill="url(#topFlapGrad)" stroke="#e5c158" stroke-width="1.5" />
+        </svg>
+
+        <!-- Center Tulip Wax Seal Button -->
+        <button type="button" class="tulip-seal-btn" aria-label="Tap Tulip Seal to Open" onclick="event.stopPropagation(); openTulipEnvelope();">
+          <svg viewBox="0 0 64 64" class="w-11 h-11 drop-shadow">
+            <!-- Ornate Inner Wax Ring -->
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#fdf6dc" stroke-width="1.2" stroke-dasharray="2.5 2" opacity="0.85" />
+            <!-- Tulip Stem & Leaves -->
+            <path d="M32 37 L32 51" stroke="#fdf6dc" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M32 48 C25 47, 22 42, 23 37 C27 39, 30 43, 32 48 Z" fill="#f7e29c" />
+            <path d="M32 48 C39 47, 42 42, 41 37 C37 39, 34 43, 32 48 Z" fill="#f7e29c" />
+            <!-- Tulip Blossom Petals -->
+            <path d="M23 23 C22 32, 26 38, 32 38 C38 38, 42 32, 41 23 C38 26, 36 27, 35 25 L32 18 L29 25 C28 27, 26 26, 23 23 Z" fill="#fdf6dc" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tap Prompt Pill Below Envelope -->
+      <button type="button" onclick="openTulipEnvelope()" class="mt-7 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cosmic-800/90 hover:bg-cosmic-700 border border-gold-300/60 text-gold-100 text-xs sm:text-sm font-medium shadow-xl transition active:scale-95">
+        <span>🌷</span>
+        <span>စာအိတ်ဖွင့်ရန် နှိပ်ပါ (Tap to Open)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. MAIN REVEALED TAROT BY TULIP WEB APP CONTENT
+       ======================================================================== -->
+  <main id="main-app" class="max-w-lg mx-auto px-4 pt-6 pb-16">
+    <!-- Top Utility Bar: Close/Replay Envelope & Direct Telegram Link -->
+    <div class="flex items-center justify-between gap-2 mb-5 reveal-item">
+      <button type="button" onclick="replayTulipEnvelope()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-cosmic-800/80 hover:bg-cosmic-700 border border-gold-400/35 text-gold-200 text-xs font-medium transition active:scale-95">
+        <span>💌</span>
+        <span>စာအိတ်ပြန်ပိတ်ရန်</span>
+      </button>
+
+      <a href="https://t.me/Tulip798" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-gold-400 to-tulip-400 text-cosmic-950 font-bold text-xs shadow-md hover:brightness-105 transition active:scale-95">
+        <span>✈️</span>
+        <span>@Tulip798 တန်းမေးမည်</span>
+      </a>
+    </div>
+
+    <!-- ======================================================================
+         HERO SECTION: PROFILE ARTWORK IN ORNATE ARCH FRAME + GREETING
+         ====================================================================== -->
+    <header class="text-center reveal-item delay-1">
+      <!-- Ornate Celestial Arch Frame matching image_db98a4.jpg -->
+      <div class="relative mx-auto w-52 sm:w-60 mb-5">
+        <!-- Ambient Lantern Halo behind image -->
+        <div class="absolute -inset-3 rounded-full bg-gradient-to-b from-tulip-400/20 via-gold-300/25 to-gold-400/35 blur-xl pointer-events-none"></div>
+
+        <div class="celestial-arch-frame">
+          <div class="celestial-arch-inner aspect-[4/4.3]">
+            <img
+              src="image_db98a4.jpg"
+              alt="Tarot By Tulip"
+              class="w-full h-full object-cover object-top"
+              onerror="this.onerror=null; this.src='https://placehold.co/480x520/1c1430/f7e29c?text=Tarot+By+Tulip';"
+            />
+            <div class="lantern-overlay-glow"></div>
+          </div>
+        </div>
+
+        <!-- Floating Tulip Emblem Badge at Bottom of Arch -->
+        <div class="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-cosmic-900 border border-gold-300/75 shadow-lg flex items-center gap-1.5 whitespace-nowrap">
+          <span class="text-sm">🌷</span>
+          <span class="font-serifDisplay text-xs font-bold tracking-widest text-gold-200 uppercase">Tarot Reader</span>
+          <span class="text-sm">✨</span>
+        </div>
+      </div>
+
+      <!-- Brand Title & Subtitle -->
+      <div class="mt-6">
+        <p class="font-serifDisplay text-xs sm:text-sm tracking-[0.22em] text-tulip-300 uppercase font-semibold">
+          🔮✨ Tarot Reading Service &amp; Package
+        </p>
+        <h1 class="font-serifDisplay text-3xl sm:text-4xl font-bold gold-gradient-text mt-1 tracking-wide">
+          Tarot By Tulip
+        </h1>
+
+        <!-- Direct Telegram Quick Link Pill -->
+        <div class="mt-3 flex justify-center">
+          <a href="https://t.me/Tulip798" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cosmic-800/90 hover:bg-cosmic-700 border border-gold-300/50 text-gold-100 text-xs sm:text-sm font-medium shadow-md transition">
+            <span class="text-sky-300">✈️</span>
+            <span>Telegram: <strong class="text-gold-200 underline decoration-tulip-400 underline-offset-4">@Tulip798</strong></span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-tulip-500/30 text-tulip-200">Direct DM</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Welcome Greeting Card -->
+      <div class="mystic-card p-5 sm:p-6 mt-5 text-left relative overflow-hidden">
+        <div class="absolute top-2 right-3 text-xl opacity-30 pointer-events-none">🌙</div>
+        <p class="text-base sm:text-lg font-semibold text-tulip-200 mb-2">
+          မင်္ဂလာပါရှင့် 💗
+        </p>
+        <p class="text-sm sm:text-[15px] text-purple-100/95 mb-3">
+          မိမိသိချင်တဲ့ အကြောင်းအရာများကို <span class="text-gold-200 font-semibold">Tarot by Tulip</span> ဆီမှာ လာရောက်မေးမြန်းနိုင်ပါပြီရှင့်
+        </p>
+        <p class="text-sm sm:text-[15px] text-purple-100/90">
+          အချစ်ရေး၊ အိမ်ထောင်ရေး၊ အလုပ်အကိုင်၊ ပညာရေး၊ ငွေကြေးနဲ့ အနာဂတ်အခြေအနေများကို မိမိစိတ်ဝင်စားရာအလိုက် ရွေးချယ်မေးမြန်းနိုင်ပါတယ်ရှင့်
+        </p>
+      </div>
+
+      <!-- Quick Jump Navigation Pills -->
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <a href="#personal-packages-section" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-tulip-500/25 to-gold-400/25 hover:brightness-110 border border-tulip-300/50 text-tulip-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>🌷</span>
+          <span>Personal Packages</span>
+        </a>
+        <a href="#basic-reading-section" class="py-2.5 px-3 rounded-2xl bg-cosmic-800/80 hover:bg-cosmic-700 border border-gold-400/35 text-gold-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+          <span>🔮</span>
+          <span>ခေါင်းစဉ်အလိုက် Basic Reading</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Ornamental Divider -->
+    <div class="ornate-divider reveal-item delay-2">
+      <span class="text-gold-300 text-sm">✦ 🔮 ✦</span>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 1: ခေါင်းစဉ်အလိုက် BASIC READING & FULL READING PACKAGES
+         ====================================================================== -->
+    <section id="basic-reading-section" aria-labelledby="basic-reading-heading" class="reveal-item delay-2 scroll-mt-4">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-200 text-xs font-serifDisplay tracking-widest uppercase mb-1">
+          Sacred Offerings
+        </span>
+        <h2 id="basic-reading-heading" class="text-xl sm:text-2xl font-bold text-gold-100">
+          ✨ ခေါင်းစဉ်အလိုက် Basic Reading များ ✨
+        </h2>
+        <p class="text-xs text-tulip-200/80 mt-0.5">
+          မိမိသိချင်သော မေးခွန်းနှင့် ခေါင်းစဉ်အလိုက် ဖတ်ရှုပေးသော Reading အမျိုးအစားများ
+        </p>
+      </div>
+
+      <div class="space-y-4">
+
+        <!-- READING 1: BASIC READING -->
+        <article class="mystic-card p-5 relative">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-tulip-400/20 text-tulip-200 border border-tulip-400/30 mb-1.5">
+                1 Question
+              </span>
+              <h3 class="font-serifDisplay text-lg font-bold text-gold-100">
+                🌷 BASIC READING
+              </h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-3.5 py-1 rounded-2xl bg-cosmic-900/90 border border-gold-400/50 text-gold-200 font-bold text-sm sm:text-base shadow-inner">
+                1,000 Ks
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-purple-100/90 mt-3">
+            မေးခွန်းတစ်ခုအတွက် Tarot တစ်ကတ်ဖြင့် အဓိကအဖြေကို ဖတ်ရှုပေးပါတယ်ရှင့်
+          </p>
+        </article>
+
+        <!-- READING 2: THREE CARD READING -->
+        <article class="mystic-card p-5 relative">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-tulip-400/20 text-tulip-200 border border-tulip-400/30 mb-1.5">
+                3 Cards Spread
+              </span>
+              <h3 class="font-serifDisplay text-lg font-bold text-gold-100">
+                🌸 THREE CARD READING
+              </h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-3.5 py-1 rounded-2xl bg-cosmic-900/90 border border-gold-400/50 text-gold-200 font-bold text-sm sm:text-base shadow-inner">
+                2,000 Ks
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-purple-100/90 mt-3">
+            မေးခွန်းတစ်ခုကို ကတ်သုံးကတ်ဖြင့် လက်ရှိအခြေအနေ၊ အတားအဆီးနဲ့ ရှေ့ဆက်အလားအလာများကို အသေးစိတ်ဖတ်ရှုပေးပါတယ်ရှင့်
+          </p>
+        </article>
+
+        <!-- READING 3: FIVE CARD READING -->
+        <article class="mystic-card p-5 relative">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-purple-400/20 text-purple-200 border border-purple-400/35 mb-1.5">
+                5 Cards Deep Dive
+              </span>
+              <h3 class="font-serifDisplay text-lg font-bold text-gold-100">
+                💎 FIVE CARD READING
+              </h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-3.5 py-1 rounded-2xl bg-cosmic-900/90 border border-gold-400/50 text-gold-200 font-bold text-sm sm:text-base shadow-inner">
+                3,000 Ks
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-purple-100/90 mt-3">
+            မေးခွန်းတစ်ခုကို ကတ်ငါးကတ်ဖြင့် ပိုမိုနက်နက်နဲနဲ အသေးစိတ်ဖတ်ရှုပေးပါတယ်ရှင့်
+          </p>
+        </article>
+
+        <!-- READING 4: FULL READING PACKAGE -->
+        <article class="mystic-card p-5 sm:p-6 relative border-gold-300/45">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-gold-400/20 text-gold-200 border border-gold-400/40 mb-1.5">
+                ခေါင်းစဉ် ၅ ခု အပြည့်အစုံ
+              </span>
+              <h3 class="font-serifDisplay text-lg sm:text-xl font-bold text-gold-100">
+                👑 FULL READING PACKAGE
+              </h3>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-3.5 py-1 rounded-2xl bg-gradient-to-r from-gold-500/30 to-tulip-500/30 border border-gold-300/60 text-gold-100 font-bold text-sm sm:text-base">
+                5,000 Ks
+              </span>
+            </div>
+          </div>
+
+          <p class="text-sm text-purple-100/90 mt-3">
+            မိမိဘဝနဲ့သက်ဆိုင်တဲ့ အကြောင်းအရာအမျိုးမျိုးကို တစ်ခါတည်း အသေးစိတ်သိရှိလိုသူများအတွက် ခေါင်းစဉ် ၅ ခု ရွေးချယ်မေးမြန်းနိုင်ပါတယ်ရှင့်
+          </p>
+
+          <!-- 5 Included Topics Grid -->
+          <div class="grid grid-cols-2 gap-2 my-3.5 p-3 rounded-2xl bg-cosmic-950/60 border border-gold-400/20 text-xs sm:text-sm text-gold-100">
+            <div class="flex items-center gap-1.5"><span>💕</span><span>1. အချစ်ရေး</span></div>
+            <div class="flex items-center gap-1.5"><span>💍</span><span>2. အိမ်ထောင်ရေး</span></div>
+            <div class="flex items-center gap-1.5"><span>💼</span><span>3. အလုပ်အကိုင်</span></div>
+            <div class="flex items-center gap-1.5"><span>📚</span><span>4. ပညာရေး</span></div>
+            <div class="flex items-center gap-1.5 col-span-2"><span>💰</span><span>5. ငွေကြေး</span></div>
+          </div>
+
+          <p class="text-sm text-purple-100/90">
+            ခေါင်းစဉ်တစ်ခုချင်းစီအလိုက် သက်ဆိုင်ရာအခြေအနေ၊ အတားအဆီးနဲ့ ရှေ့ဆက်ဖြစ်နိုင်ခြေများကို အသေးစိတ်ဖတ်ရှုပေးပါတယ်ရှင့်
+          </p>
+        </article>
+
+        <!-- READING 5: PREMIUM FULL PACKAGE (VIP HIGHLIGHT) -->
+        <article class="vip-card p-5 sm:p-6 relative overflow-hidden">
+          <!-- VIP Ribbon Badge -->
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-gold-400 to-tulip-400 text-cosmic-950 font-bold text-[11px] uppercase tracking-wider shadow-md mb-3">
+            <span>🧿</span>
+            <span>Special Talisman &amp; Full Guidance</span>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-serifDisplay text-lg sm:text-xl font-bold gold-gradient-text">
+                🔮 PREMIUM FULL PACKAGE
+              </h3>
+              <p class="text-xs text-tulip-200 mt-0.5">
+                အဆောင်ပါဝင်သော အထူး Package လေးဖြစ်ပါတယ်ရှင့်
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-4 py-1.5 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-300 text-cosmic-950 font-extrabold text-sm sm:text-base shadow-lg">
+                10,000 Ks
+              </span>
+            </div>
+          </div>
+
+          <!-- 5 Topics Pills -->
+          <div class="flex flex-wrap gap-1.5 my-3.5">
+            <span class="px-2.5 py-1 rounded-xl bg-cosmic-950/70 border border-gold-300/35 text-xs text-gold-100">✨ အချစ်ရေး</span>
+            <span class="px-2.5 py-1 rounded-xl bg-cosmic-950/70 border border-gold-300/35 text-xs text-gold-100">✨ အိမ်ထောင်ရေး</span>
+            <span class="px-2.5 py-1 rounded-xl bg-cosmic-950/70 border border-gold-300/35 text-xs text-gold-100">✨ အလုပ်အကိုင်</span>
+            <span class="px-2.5 py-1 rounded-xl bg-cosmic-950/70 border border-gold-300/35 text-xs text-gold-100">✨ ပညာရေး</span>
+            <span class="px-2.5 py-1 rounded-xl bg-cosmic-950/70 border border-gold-300/35 text-xs text-gold-100">✨ ငွေကြေး</span>
+          </div>
+
+          <!-- Premium Benefits List -->
+          <ul class="space-y-2.5 text-sm text-purple-50 bg-cosmic-950/55 p-4 rounded-2xl border border-gold-300/30">
+            <li class="flex items-start gap-2.5">
+              <span class="text-gold-300 shrink-0">🔮</span>
+              <span>ခေါင်းစဉ် ၅ ခုကို အသေးစိတ်ဖတ်ရှုပေးခြင်း</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="shrink-0">🧿</span>
+              <span>မိမိအတွက် သင့်လျော်မယ့် အဆောင်ကတ် / အဆောင်အစီရင် ပါဝင်ခြင်း</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="shrink-0">🌙</span>
+              <span>ဆောင်ရန်၊ ရှောင်ရန်နဲ့ သက်ဆိုင်ရာ အကြံပြုချက်များ ပါဝင်ခြင်း</span>
+            </li>
+          </ul>
+
+          <p class="text-xs sm:text-sm text-tulip-200/95 mt-3.5">
+            သာမန် Reading ထက် ပိုမိုပြည့်စုံတဲ့ Package လေးကို လိုချင်သူများအတွက် ရွေးချယ်နိုင်ပါတယ်ရှင့်
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Ornamental Divider -->
+    <div class="ornate-divider reveal-item delay-3">
+      <span class="text-gold-300 text-sm">✦ 🔮 ✦</span>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 2: TAROT PERSONAL READING PACKAGE (8 THEMED CARDS)
+         မေးခွန်းမမေးတတ်သူများအတွက် ခေါင်းစဉ်တစ်ခုလျှင် 1,000 Ks စီ
+         ====================================================================== -->
+    <section id="personal-packages-section" aria-labelledby="personal-pkg-heading" class="reveal-item delay-3 scroll-mt-4">
+      <div class="text-center mb-4">
+        <span class="inline-block px-3.5 py-0.5 rounded-full bg-tulip-500/20 border border-tulip-300/45 text-tulip-200 text-xs font-semibold mb-1.5">
+          🌷 မေးခွန်းမမေးတတ်သူများအတွက် အထူးစီစဉ်ထားသော
+        </span>
+        <h2 id="personal-pkg-heading" class="font-serifDisplay text-xl sm:text-2xl font-bold gold-gradient-text tracking-wide">
+          🔮✨ TAROT PERSONAL READING PACKAGE
+        </h2>
+        <p class="text-xs sm:text-sm text-purple-100/90 mt-1.5">
+          မိမိသိချင်တဲ့ အကြောင်းအရာများကို Tarot ဆရာမဆီမှာ စိတ်ကြိုက်ရွေးချယ်ပြီး မေးမြန်းနိုင်ပါပြီရှင့်
+        </p>
+        <div class="mt-2 inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-cosmic-900/90 border border-gold-300/60 text-gold-200 text-xs sm:text-sm font-bold shadow">
+          <span>🌷 ခေါင်းစဉ်တစ်ခုလျှင် 1,000 Ks</span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills (Horizontal Scroll on Mobile) -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2.5 mb-4 no-scrollbar" role="tablist" aria-label="Filter Personal Reading Packages">
+        <button type="button" onclick="filterPersonalPackages('all', this)" class="cat-tab active-tab px-3.5 py-1.5 text-xs">
+          ✨ အားလုံး (8)
+        </button>
+        <button type="button" onclick="filterPersonalPackages('love', this)" class="cat-tab px-3.5 py-1.5 text-xs">
+          💕 အချစ်ရေး (4)
+        </button>
+        <button type="button" onclick="filterPersonalPackages('life', this)" class="cat-tab px-3.5 py-1.5 text-xs">
+          💼 ငွေကြေး / အလုပ် / ပညာ / ကျန်းမာရေး (4)
+        </button>
+      </div>
+
+      <!-- 8 Individual Personal Reading Package Cards Container -->
+      <div id="personal-packages-grid" class="space-y-4"></div>
+
+      <!-- Personal Package Booking Info Box -->
+      <div class="mystic-card p-5 mt-5 border-tulip-400/40">
+        <h3 class="font-serifDisplay text-base sm:text-lg font-bold text-tulip-200 mb-3 flex items-center gap-2">
+          <span>💌</span>
+          <span>PERSONAL PACKAGE BOOKING INFO</span>
+        </h3>
+        <ul class="space-y-2 text-xs sm:text-sm text-purple-100/95">
+          <li class="flex items-start gap-2">
+            <span class="text-gold-300">🌷</span>
+            <span>ခေါင်းစဉ်တစ်ခုလျှင် <strong>1,000 Ks</strong></span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-gold-300">🌷</span>
+            <span>မိမိစိတ်ဝင်စားရာ ခေါင်းစဉ်များကို စိတ်ကြိုက်ရွေးချယ်နိုင်ပါတယ်ရှင့်</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-gold-300">🌷</span>
+            <span>မေးခွန်းများကို အသေးစိတ်ဖတ်ရှုပေးပါတယ်ရှင့်</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-gold-300">🌷</span>
+            <span>ငွေမလွှဲခင် မိမိရွေးချယ်ထားတဲ့ ခေါင်းစဉ်နဲ့ ကျသင့်ငွေကို အရင်ဆုံး အတည်ပြုပေးပါရှင့်</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Ornamental Divider -->
+    <div class="ornate-divider reveal-item delay-3">
+      <span class="text-gold-300 text-sm">✦ 💗 ✦</span>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 3: GENERAL READING TOPICS SECTION
+         ====================================================================== -->
+    <section aria-labelledby="topics-heading" class="reveal-item delay-3">
+      <div class="text-center mb-4">
+        <h2 id="topics-heading" class="font-serifDisplay text-xl sm:text-2xl font-bold gold-gradient-text tracking-wide">
+          💗 GENERAL READING TOPICS
+        </h2>
+        <p class="text-xs text-purple-200/80 mt-0.5">
+          မေးမြန်းနိုင်သော အကြောင်းအရာ ခေါင်းစဉ်များ
+        </p>
+      </div>
+
+      <div id="topics-container" class="grid grid-cols-1 gap-2.5">
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 အချစ်ရေးနှင့် ရည်းစားဟောင်း</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 တတိယလူနှင့် ဆက်ဆံရေးအခြေအနေ</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 အိမ်ထောင်ရေးနှင့် အိမ်ထောင်ဖက်</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 အလုပ်အကိုင်နှင့် စီးပွားရေး</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 ပညာရေးနှင့် စာမေးပွဲ</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 ငွေကြေးနှင့် ဝင်ငွေအခြေအနေ</span>
+        </div>
+
+        <div class="topic-pill p-3.5 flex items-center gap-3">
+          <span class="text-sm sm:text-[15px] text-purple-50 font-medium">💕 အနာဂတ်နှင့် ဘဝလမ်းကြောင်း</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ornamental Divider -->
+    <div class="ornate-divider reveal-item delay-4">
+      <span class="text-gold-300 text-sm">✦ 📌 ✦</span>
+    </div>
+
+    <!-- ======================================================================
+         BOOKING INFORMATION SECTION
+         ====================================================================== -->
+    <section aria-labelledby="booking-info-heading" class="reveal-item delay-4">
+      <div class="mystic-card p-5 sm:p-6">
+        <h2 id="booking-info-heading" class="font-serifDisplay text-lg sm:text-xl font-bold text-gold-200 mb-3.5 flex items-center gap-2">
+          <span>📌</span>
+          <span>BOOKING INFORMATION</span>
+        </h2>
+
+        <ul class="space-y-3 text-sm text-purple-100/95">
+          <li class="flex items-start gap-2.5">
+            <span class="text-tulip-300 font-bold mt-0.5">✦</span>
+            <span>မိမိရွေးချယ်မယ့် Package နဲ့ ဈေးနှုန်းကို ငွေမလွှဲခင် အရင်ဆုံး သေချာမေးမြန်းပေးပါရှင့်</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-tulip-300 font-bold mt-0.5">✦</span>
+            <span>မေးခွန်းတစ်ခုချင်းစီအတွက် သက်ဆိုင်ရာ Package အလိုက် ဖတ်ရှုပေးပါတယ်ရှင့်</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-tulip-300 font-bold mt-0.5">✦</span>
+            <span>Full Reading နဲ့ Premium Full Package တို့မှာ ခေါင်းစဉ် ၅ ခု ပါဝင်ပါတယ်ရှင့်</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-tulip-300 font-bold mt-0.5">✦</span>
+            <span>အခြားသိလိုတာများရှိပါက ဖြည့်စွက်မေးမြန်းနိုင်ပါသည်</span>
+          </li>
+        </ul>
+
+        <!-- Direct Telegram Link -->
+        <div class="mt-5 pt-4 border-t border-gold-400/20">
+          <a href="https://t.me/Tulip798" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold-400 via-gold-300 to-tulip-300 text-cosmic-950 font-bold text-sm sm:text-base shadow-lg hover:brightness-105 transition flex items-center justify-center gap-2">
+            <span>✈️</span>
+            <span>Telegram (@Tulip798) သို့ တိုက်ရိုက်သွားမည်</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CLOSING FOOTER & DIRECT TELEGRAM CONTACT (@Tulip798)
+         ====================================================================== -->
+    <footer class="mt-7 text-center reveal-item delay-5">
+      <div class="mystic-card p-6 border-tulip-400/40 relative overflow-hidden">
+        <div class="text-2xl mb-2">📩🔮🌷</div>
+        <h2 class="font-serifDisplay text-lg sm:text-xl font-bold gold-gradient-text tracking-wider">
+          TAROT READING BOOKING OPEN
+        </h2>
+
+        <p class="text-sm sm:text-[15px] text-purple-100/95 mt-3">
+          ကိုယ်သိချင်နေတဲ့ အကြောင်းအရာတွေကို <span class="text-gold-200 font-semibold">Tarot by Tulip</span> ဆီမှာ တိကျမှန်ကန်စွာသိနိုင်ဖို့အတွက်လာရောက်မေးမြန်းနိုင်ပါပြီရှင့်
+        </p>
+
+        <p class="text-sm sm:text-base font-semibold text-tulip-200 mt-3">
+          Thank you for choosing my Tarot Reading 💗🔮
+        </p>
+
+        <!-- Primary Direct Telegram CTA -->
+        <div class="mt-5">
+          <a href="https://t.me/Tulip798" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-400 via-indigo-400 to-tulip-400 text-cosmic-950 font-extrabold text-sm sm:text-base shadow-xl hover:brightness-105 transition flex items-center justify-center gap-2">
+            <span>✈️</span>
+            <span>Telegram (@Tulip798) မှာ တန်းမေးမည်</span>
+          </a>
+        </div>
+
+        <!-- Replay Envelope Button -->
+        <div class="mt-5 pt-4 border-t border-gold-400/15">
+          <button type="button" onclick="replayTulipEnvelope()" class="text-xs text-gold-200/80 hover:text-gold-100 underline underline-offset-4">
+            🌷 Tulip စာအိတ်ဖွင့်သည့် Animation ပြန်ကြည့်ရန်
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-purple-300/50 mt-5 font-serifDisplay tracking-widest">
+        © TAROT BY TULIP • @Tulip798
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- ========================================================================
+       4. JAVASCRIPT: ENVELOPE ANIMATION & PERSONAL PACKAGES DISPLAY
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       DATA: 8 PERSONAL READING PACKAGES (1,000 KS EACH) WITH CUSTOM SVG ART
+       ------------------------------------------------------------------------ */
+    const PERSONAL_PACKAGES = [
+      {
+        id: 'right-person',
+        category: 'love',
+        title: '💕 1. RIGHT PERSON PACKAGE',
+        shortName: '💕 1. RIGHT PERSON PACKAGE',
+        subtitle: 'ကိုယ့်ဘဝထဲ ဝင်ရောက်လာမယ့် ဖူးစာဖက်နဲ့ ပတ်သက်ပြီး သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-pink-400/25 via-rose-400/15 to-amber-300/20',
+        borderAccent: 'border-pink-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <defs>
+              <linearGradient id="rpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#f7e29c"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="35" fill="rgba(244,151,182,0.12)" stroke="url(#rpGrad)" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <circle cx="33" cy="42" r="13" fill="none" stroke="#f7e29c" stroke-width="2.2"/>
+            <circle cx="47" cy="42" r="13" fill="none" stroke="#f9a8d4" stroke-width="2.2"/>
+            <path d="M40 16 L42.5 23 L49.5 25.5 L42.5 28 L40 35 L37.5 28 L30.5 25.5 L37.5 23 Z" fill="url(#rpGrad)"/>
+          </svg>`,
+        questions: [
+          'ကိုယ့်ရဲ့ Right Person က ဘယ်လိုလူမျိုးလဲ',
+          'သူ့ရဲ့ စိတ်နေစိတ်ထားနဲ့ ပင်ကိုယ်သဘာဝ',
+          'သူ့ရဲ့ ရုပ်ရည်နဲ့ ပုံစံ',
+          'သူ့ရဲ့ အသက်အရွယ်နဲ့ အသက်ကွာခြားမှု',
+          'ဘယ်လိုနေရာမျိုးမှာ တွေ့ဆုံနိုင်မလဲ',
+          'ဘယ်အချိန်လောက်မှာ ဆုံတွေ့နိုင်မလဲ',
+          'သူ့ရဲ့ Zodiac Sign',
+          'သူ့ရဲ့ အလုပ်အကိုင်နဲ့ ငွေကြေးအခြေအနေ',
+          'ကိုယ့်အပေါ်ထားရှိမယ့် သဘောထား',
+          'ရေရှည်လက်တွဲနိုင်မယ့်သူ ဟုတ်မဟုတ်'
+        ]
+      },
+      {
+        id: 'crush',
+        category: 'love',
+        title: '💗 2. CRUSH PACKAGE',
+        shortName: '💗 2. CRUSH PACKAGE',
+        subtitle: 'ကိုယ်စိတ်ဝင်စားနေတဲ့သူနဲ့ ပတ်သက်ပြီး သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-fuchsia-400/25 via-pink-400/15 to-purple-400/20',
+        borderAccent: 'border-fuchsia-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <defs>
+              <linearGradient id="crGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f9a8d4"/><stop offset="100%" stop-color="#fde68a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="35" fill="rgba(232,121,249,0.12)" stroke="url(#crGrad)" stroke-width="1.2"/>
+            <path d="M40 58 C24 46, 18 35, 25 27 C30 22, 37 25, 40 31 C43 25, 50 22, 55 27 C62 35, 56 46, 40 58 Z" fill="url(#crGrad)" opacity="0.9"/>
+            <circle cx="56" cy="20" r="2.2" fill="#fff"/>
+            <circle cx="23" cy="21" r="1.6" fill="#f7e29c"/>
+          </svg>`,
+        questions: [
+          'Crush ရဲ့ ကိုယ့်အပေါ်ခံစားချက်',
+          'ကိုယ့်ကို သတိထားမိလား',
+          'ကိုယ့်အကြောင်း ဘယ်လိုမြင်ထားလဲ',
+          'ကိုယ့်ကို စိတ်ဝင်စားမှုရှိလား',
+          'တခြားတစ်ယောက်ကို စိတ်ဝင်စားနေလား',
+          'ကိုယ့်ဆီက ဘာကိုမျှော်လင့်နေလဲ',
+          'နှစ်ယောက်ကြား နီးစပ်လာနိုင်မလား',
+          'သူ့ဘက်က စတင်ချဉ်းကပ်လာနိုင်မလား',
+          'နှစ်ယောက်ကြား ရှေ့ဆက်အလားအလာ'
+        ]
+      },
+      {
+        id: 'lover',
+        category: 'love',
+        title: '❤️ 3. LOVER PACKAGE',
+        shortName: '❤️ 3. LOVER PACKAGE',
+        subtitle: 'လက်ရှိချစ်သူနဲ့ ပတ်သက်ပြီး အသေးစိတ်သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-rose-500/25 via-red-400/15 to-amber-300/20',
+        borderAccent: 'border-rose-400/50',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <defs>
+              <linearGradient id="lvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#f7e29c"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="35" fill="rgba(244,63,94,0.14)" stroke="#f7e29c" stroke-width="1.2"/>
+            <path d="M34 54 C21 44, 17 35, 23 29 C27 25, 32 27, 34 32 C36 27, 41 25, 45 29 C51 35, 47 44, 34 54 Z" fill="#fb7185"/>
+            <path d="M47 56 C36 48, 33 40, 38 35 C41 32, 45 34, 47 38 C49 34, 53 32, 56 35 C61 40, 58 48, 47 56 Z" fill="url(#lvGrad)" opacity="0.95"/>
+          </svg>`,
+        questions: [
+          'ချစ်သူရဲ့ လက်ရှိခံစားချက်',
+          'ကိုယ့်အပေါ်ထားရှိတဲ့ သဘောထား',
+          'ကိုယ့်ကို ဘယ်လောက်အလေးထားလဲ',
+          'ကိုယ့်အပေါ် ဖုံးကွယ်ထားတဲ့အရာရှိလား',
+          'တခြားတစ်ယောက် ပါဝင်ပတ်သက်နေလား',
+          'နှစ်ယောက်ကြား အဆင်မပြေမှုဖြစ်ရတဲ့ အကြောင်းရင်း',
+          'ရှေ့ဆက်အချစ်ရေးအခြေအနေ',
+          'ပြတ်စဲနိုင်ခြေရှိလား',
+          'ရေရှည်လက်တွဲနိုင်မလား',
+          'အိမ်ထောင်ဖက်ဖြစ်လာနိုင်မလား'
+        ]
+      },
+      {
+        id: 'ex',
+        category: 'love',
+        title: '🖤 4. EX PACKAGE',
+        shortName: '🖤 4. EX PACKAGE',
+        subtitle: 'ရည်းစားဟောင်းနဲ့ ပတ်သက်ပြီး သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-slate-600/35 via-purple-900/35 to-amber-300/15',
+        borderAccent: 'border-purple-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <circle cx="40" cy="40" r="35" fill="rgba(15,10,28,0.55)" stroke="#c4b5fd" stroke-width="1.2"/>
+            <path d="M45 20 A19 19 0 1 0 58 52 A15 15 0 1 1 45 20 Z" fill="#e9d5ff"/>
+            <path d="M51 28 L53 33 L58 35 L53 37 L51 42 L49 37 L44 35 L49 33 Z" fill="#f7e29c"/>
+          </svg>`,
+        questions: [
+          'ရည်းစားဟောင်းရဲ့ လက်ရှိခံစားချက်',
+          'ကိုယ့်ကို သတိရနေသေးလား',
+          'ကိုယ့်အကြောင်း စဉ်းစားနေသေးလား',
+          'ပြန်ဆက်သွယ်ချင်စိတ်ရှိလား',
+          'တခြားသူအသစ်ရှိနေပြီလား',
+          'လမ်းခွဲခဲ့ရတဲ့အပေါ် သူ့ရဲ့သဘောထား',
+          'နောင်တရနေမှုရှိလား',
+          'ပြန်လာနိုင်ခြေရှိလား',
+          'ဘယ်အချိန်လောက် ပြန်ဆက်သွယ်လာနိုင်မလဲ',
+          'နှစ်ယောက်ရဲ့ နောက်ဆုံးအခြေအနေ'
+        ]
+      },
+      {
+        id: 'money',
+        category: 'life',
+        title: '💰 5. MONEY PACKAGE',
+        shortName: '💰 5. MONEY PACKAGE',
+        subtitle: 'ငွေကြေးနဲ့ စီးပွားရေးအခြေအနေ သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-amber-400/25 via-yellow-500/15 to-purple-500/15',
+        borderAccent: 'border-amber-300/50',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <circle cx="40" cy="40" r="35" fill="rgba(245,158,11,0.14)" stroke="#f7e29c" stroke-width="1.3"/>
+            <circle cx="40" cy="40" r="20" fill="none" stroke="#f7e29c" stroke-width="2"/>
+            <polygon points="40,23 44,35 56,35 46,42 50,54 40,47 30,54 34,42 24,35 36,35" fill="#fde68a"/>
+          </svg>`,
+        questions: [
+          'လက်ရှိငွေကြေးအခြေအနေ',
+          'ရှေ့ဆက်ငွေကြေးအလားအလာ',
+          'ဝင်ငွေတိုးလာနိုင်ခြေ',
+          'ငွေကြေးအခက်အခဲများ',
+          'ငွေကြေးအခွင့်အလမ်းအသစ်များ',
+          'စီးပွားရေးလုပ်ငန်းအခြေအနေ',
+          'ငွေကြေးကံအခြေအနေ',
+          'ရှေ့ဆက်ကြုံတွေ့နိုင်တဲ့ အပြောင်းအလဲများ'
+        ]
+      },
+      {
+        id: 'education',
+        category: 'life',
+        title: '📚 6. EDUCATION PACKAGE',
+        shortName: '📚 6. EDUCATION PACKAGE',
+        subtitle: 'ပညာရေးနဲ့ ပတ်သက်ပြီး သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-indigo-400/25 via-sky-400/15 to-amber-300/15',
+        borderAccent: 'border-sky-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <circle cx="40" cy="40" r="35" fill="rgba(56,189,248,0.12)" stroke="#bae6fd" stroke-width="1.2"/>
+            <path d="M22 28 Q31 24 40 29 Q49 24 58 28 L58 52 Q49 48 40 53 Q31 48 22 52 Z" fill="none" stroke="#f7e29c" stroke-width="2.2"/>
+            <line x1="40" y1="29" x2="40" y2="53" stroke="#bae6fd" stroke-width="1.8"/>
+            <circle cx="40" cy="18" r="2.5" fill="#f7e29c"/>
+          </svg>`,
+        questions: [
+          'လက်ရှိပညာရေးအခြေအနေ',
+          'စာမေးပွဲအောင်မြင်နိုင်ခြေ',
+          'ပညာရေးအခက်အခဲများ',
+          'ရှေ့ဆက်ပညာရေးလမ်းကြောင်း',
+          'ပြည်တွင်း / ပြည်ပ ပညာရေးအခွင့်အလမ်း',
+          'Scholarship ရနိုင်ခြေ',
+          'ကိုယ်ရွေးချယ်ထားတဲ့ ဘာသာရပ်နဲ့ ကိုက်ညီမှု',
+          'ပညာရေးအနာဂတ်အလားအလာ'
+        ]
+      },
+      {
+        id: 'health',
+        category: 'life',
+        title: '🌿 7. HEALTH PACKAGE',
+        shortName: '🌿 7. HEALTH PACKAGE',
+        subtitle: 'ကျန်းမာရေးနဲ့ ကိုယ်စိတ်အခြေအနေကို စိတ်ဝင်စားသူများအတွက်',
+        price: 1000,
+        accent: 'from-emerald-400/25 via-teal-400/15 to-amber-200/15',
+        borderAccent: 'border-emerald-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <circle cx="40" cy="40" r="35" fill="rgba(52,211,153,0.12)" stroke="#6ee7b7" stroke-width="1.2"/>
+            <path d="M40 20 C33 30, 32 42, 40 52 C48 42, 47 30, 40 20 Z" fill="#6ee7b7" opacity="0.9"/>
+            <path d="M24 34 C25 44, 32 50, 40 52 C38 43, 32 37, 24 34 Z" fill="#f7e29c" opacity="0.85"/>
+            <path d="M56 34 C55 44, 48 50, 40 52 C42 43, 48 37, 56 34 Z" fill="#f7e29c" opacity="0.85"/>
+            <circle cx="40" cy="57" r="2.2" fill="#f7e29c"/>
+          </svg>`,
+        questions: [
+          'လက်ရှိကိုယ်စိတ်အခြေအနေ',
+          'စိတ်ဖိစီးမှုနဲ့ ပင်ပန်းနွမ်းနယ်မှု',
+          'အနားယူဖို့ လိုအပ်နေတဲ့အခြေအနေ',
+          'ကိုယ့်ကိုယ်ကို ဂရုစိုက်သင့်တဲ့အပိုင်းများ',
+          'နေ့စဉ်ဘဝမှာ သတိထားသင့်တဲ့အချက်များ',
+          'ရှေ့ဆက်ကျန်းမာရေးဆိုင်ရာ နေထိုင်မှုပုံစံ'
+        ]
+      },
+      {
+        id: 'career',
+        category: 'life',
+        title: '💼 8. CAREER PACKAGE',
+        shortName: '💼 8. CAREER PACKAGE',
+        subtitle: 'အလုပ်အကိုင်နဲ့ အနာဂတ်လမ်းကြောင်း သိချင်သူများအတွက်',
+        price: 1000,
+        accent: 'from-violet-400/25 via-amber-400/15 to-pink-400/15',
+        borderAccent: 'border-amber-300/45',
+        svgArt: `
+          <svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0">
+            <circle cx="40" cy="40" r="35" fill="rgba(251,191,36,0.12)" stroke="#f7e29c" stroke-width="1.2"/>
+            <polygon points="22,50 26,30 34,39 40,25 46,39 54,30 58,50" fill="none" stroke="#f7e29c" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="22" y1="55" x2="58" y2="55" stroke="#f9a8d4" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+        questions: [
+          'လက်ရှိအလုပ်အခြေအနေ',
+          'အလုပ်သစ်ရနိုင်ခြေ',
+          'အလုပ်ပြောင်းသင့်မသင့်',
+          'အင်တာဗျူးအောင်မြင်နိုင်ခြေ',
+          'လုပ်ဖော်ကိုင်ဖက်တွေရဲ့ သဘောထား',
+          'အထက်လူကြီးတွေရဲ့ ကိုယ့်အပေါ်အမြင်',
+          'ရာထူးတိုးနိုင်ခြေ',
+          'ကိုယ်ပိုင်လုပ်ငန်းလုပ်ကိုင်နိုင်ခြေ',
+          'အလုပ်အကိုင်အခွင့်အလမ်းအသစ်',
+          'ရှေ့ဆက် Career အခြေအနေ'
+        ]
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       STATE MANAGEMENT
+       ------------------------------------------------------------------------ */
+    let isEnvelopeOpened = false;
+
+    /* ------------------------------------------------------------------------
+       RENDER 8 THEMED PERSONAL READING PACKAGES (SHOWCASE + DIRECT TELEGRAM)
+       ------------------------------------------------------------------------ */
+    function renderPersonalPackages(filterCat = 'all') {
+      const container = document.getElementById('personal-packages-grid');
+      if (!container) return;
+
+      const filtered = filterCat === 'all'
+        ? PERSONAL_PACKAGES
+        : PERSONAL_PACKAGES.filter(pkg => pkg.category === filterCat);
+
+      container.innerHTML = filtered.map(pkg => {
+        const questionsHtml = pkg.questions.map(q => `
+          <li class="flex items-start gap-2 text-xs sm:text-[13.5px] text-purple-100/95">
+            <span class="text-gold-300 shrink-0 mt-0.5">✦</span>
+            <span>${q}</span>
+          </li>
+        `).join('');
+
+        return `
+          <article id="card-${pkg.id}" class="personal-pkg-card ${pkg.borderAccent} p-5 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br ${pkg.accent} opacity-45 pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <!-- Card Top Header with Custom Theme Artwork & Price -->
+              <div class="flex items-start gap-3.5">
+                <div class="p-1.5 rounded-2xl bg-cosmic-950/70 border border-gold-400/30 shadow-inner">
+                  ${pkg.svgArt}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-cosmic-950/85 border border-gold-300/50 text-gold-200 font-bold text-xs">
+                      1,000 Ks
+                    </span>
+                    <span class="text-[11px] text-tulip-200/85">
+                      မေးခွန်း ${pkg.questions.length} ချက် ပါဝင်သည်
+                    </span>
+                  </div>
+                  <h3 class="font-serifDisplay text-base sm:text-lg font-bold text-gold-100 leading-snug">
+                    ${pkg.title}
+                  </h3>
+                </div>
+              </div>
+
+              <!-- Package Description Subtitle -->
+              <p class="text-xs sm:text-sm text-tulip-100/95 font-medium mt-3 pb-3 border-b border-gold-400/20">
+                ${pkg.subtitle}
+              </p>
+
+              <!-- Bulleted Sub-Questions Included -->
+              <ul class="space-y-1.5 mt-3 bg-cosmic-950/50 p-3.5 rounded-2xl border border-gold-400/15">
+                ${questionsHtml}
+              </ul>
+
+              <!-- Direct Telegram Ask Link -->
+              <div class="mt-4">
+                <a href="https://t.me/Tulip798" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-cosmic-900/90 hover:bg-cosmic-700 border border-gold-300/50 text-gold-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                  <span>✈️</span>
+                  <span>Telegram (@Tulip798) မှာ တန်းမေးမည်</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterPersonalPackages(category, btnEl) {
+      document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active-tab'));
+      if (btnEl) btnEl.classList.add('active-tab');
+      renderPersonalPackages(category);
+    }
+
+    /* ------------------------------------------------------------------------
+       ENVELOPE OPEN & REPLAY ANIMATION LOGIC
+       ------------------------------------------------------------------------ */
+    function openTulipEnvelope() {
+      if (isEnvelopeOpened) return;
+      isEnvelopeOpened = true;
+
+      const envelopeBox = document.getElementById('envelope-box');
+      const overlay = document.getElementById('envelope-overlay');
+      const mainApp = document.getElementById('main-app');
+
+      envelopeBox.classList.add('opening');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden-overlay');
+        mainApp.classList.add('revealed');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 950);
+    }
+
+    function replayTulipEnvelope() {
+      isEnvelopeOpened = false;
+      const envelopeBox = document.getElementById('envelope-box');
+      const overlay = document.getElementById('envelope-overlay');
+      const mainApp = document.getElementById('main-app');
+
+      mainApp.classList.remove('revealed');
+      if (envelopeBox) envelopeBox.classList.remove('opening');
+      if (overlay) overlay.classList.remove('hidden-overlay');
+    }
+
+    const envelopeBoxEl = document.getElementById('envelope-box');
+    if (envelopeBoxEl) {
+      envelopeBoxEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openTulipEnvelope();
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       SUBTLE TWINKLING STARS & FLOATING GOLDEN LANTERN DUST PARTICLES
+       ------------------------------------------------------------------------ */
+    function initCosmosCanvas() {
+      const canvas = document.getElementById('cosmos-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      const count = Math.min(55, Math.floor((width * height) / 14000));
+
+      for (let i = 0; i < count; i++) {
+        const isGoldDust = i % 3 === 0;
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: isGoldDust ? Math.random() * 2.1 + 0.8 : Math.random() * 1.4 + 0.4,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: isGoldDust ? -(Math.random() * 0.25 + 0.08) : (Math.random() - 0.5) * 0.08,
+          alpha: Math.random() * 0.7 + 0.2,
+          pulseSpeed: Math.random() * 0.02 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          color: isGoldDust ? '247, 226, 156' : '244, 185, 220'
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += p.pulseSpeed;
+
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          const currentAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, ${currentAlpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    window.onload = function () {
+      initCosmosCanvas();
+      renderPersonalPackages('all');
+    };
+  </script>
+</body>
+</html>
